@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>RCBL — Basketball League</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f5f7;
+            --card: #fff;
+            --tx: #14171f;
+            --mu: #6b7280;
+            --br: #e3e6ec;
+            --ac: #e8590c;
+            --ok: #12a150;
+            --bad: #d92d20;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: light
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0e1116;
+                --card: #171b23;
+                --tx: #eef0f4;
+                --mu: #9aa3b2;
+                --br: #262c38;
+                color-scheme: dark
+            }
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
+            background: var(--bg);
+            color: var(--tx)
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--card);
+            border-bottom: 1px solid var(--br);
+            position: sticky;
+            top: 0;
+            z-index: 5
+        }
+
+        h1 {
+            font-size: 18px;
+            margin: 0
+        }
+
+        h1 span {
+            color: var(--ac)
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 0 0 10px
+        }
+
+        nav {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap
+        }
+
+        nav button {
+            background: none;
+            border: 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: var(--mu);
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        nav button.on {
+            background: var(--ac);
+            color: #fff
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 16px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--br);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr))
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--br);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--tx);
+            font: inherit
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .row>* {
+            flex: 1;
+            min-width: 110px
+        }
+
+        button.b {
+            padding: 8px 14px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--ac);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 0 0 auto
+        }
+
+        button.g {
+            background: var(--br);
+            color: var(--tx)
+        }
+
+        button.d {
+            background: var(--bad)
+        }
+
+        button.s {
+            padding: 5px 10px;
+            font-size: 13px
+        }
+
+        .mu {
+            color: var(--mu);
+            font-size: 13px
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px;
+            align-items: center;
+            text-align: center;
+            background: #10131a;
+            color: #fff;
+            border-radius: 12px;
+            padding: 16px
+        }
+
+        .board .sc {
+            font-size: 56px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            line-height: 1
+        }
+
+        .clock {
+            font-size: 34px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: #ffb020
+        }
+
+        .vid {
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888
+        }
+
+        .vid video,
+        .vid iframe {
+            width: 100%;
+            height: 100%;
+            border: 0
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 7px 6px;
+            border-bottom: 1px solid var(--br)
+        }
+
+        th {
+            color: var(--mu);
+            font-size: 12px;
+            text-transform: uppercase
+        }
+
+        .tbl {
+            overflow-x: auto
+        }
+
+        .adm {
+            display: none
+        }
+
+        body.isadmin .adm {
+            display: revert
+        }
+
+        body.isadmin .adm.row {
+            display: flex
+        }
+
+        .live {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--bad);
+            margin-right: 6px;
+            animation: p 1.2s infinite
+        }
+
+        @keyframes p {
+            50% {
+                opacity: .3
+            }
+        }
+
+        :root,
+        :root:not([data-theme="light"]) {
+            --bg: #07080b;
+            --card: #12151c;
+            --tx: #f3f4f7;
+            --mu: #8b93a3;
+            --br: #232938;
+            --ac: #ff5a1f;
+            --gold: #ffc53d;
+            color-scheme: dark
+        }
+
+        body {
+            font-family: Barlow, system-ui, sans-serif;
+            background: radial-gradient(1200px 500px at 50% -10%, #2f1407 0%, transparent 60%), repeating-linear-gradient(90deg, transparent 0 79px, rgba(255, 255, 255, .025) 79px 80px), var(--bg);
+            background-attachment: fixed
+        }
+
+        h1,
+        h2,
+        .sc,
+        .clock {
+            font-family: 'Bebas Neue', Impact, sans-serif;
+            font-weight: 400;
+            letter-spacing: .04em
+        }
+
+        h2 {
+            font-size: 22px;
+            color: var(--gold)
+        }
+
+        h2::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 18px;
+            background: var(--ac);
+            margin-right: 9px;
+            transform: skewX(-15deg);
+            vertical-align: -1px
+        }
+
+        header {
+            background: rgba(7, 8, 11, .88);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--ac);
+            box-shadow: 0 4px 30px rgba(255, 90, 31, .25)
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: inherit
+        }
+
+        .logo svg {
+            width: 40px;
+            height: 40px;
+            animation: spin 9s linear infinite;
+            filter: drop-shadow(0 0 8px rgba(255, 90, 31, .7))
+        }
+
+        .logo b {
+            font: 400 34px/1 'Bebas Neue', Impact, sans-serif;
+            letter-spacing: .08em;
+            background: linear-gradient(180deg, #fff, var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .logo small {
+            display: block;
+            font: 700 9px/1 Barlow, sans-serif;
+            letter-spacing: .35em;
+            color: var(--mu);
+            margin-top: 2px
+        }
+
+        nav button {
+            font: 400 18px 'Bebas Neue', sans-serif;
+            letter-spacing: .07em;
+            transition: .15s
+        }
+
+        nav button:hover {
+            color: var(--tx)
+        }
+
+        nav button.on {
+            background: linear-gradient(135deg, var(--ac), #ff9a1f);
+            box-shadow: 0 0 18px rgba(255, 90, 31, .6);
+            color: #fff
+        }
+
+        .card {
+            background: linear-gradient(160deg, #181c27, #0e1117);
+            border: 1px solid var(--br);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+            position: relative;
+            overflow: hidden
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--ac), var(--gold), transparent)
+        }
+
+        .board {
+            background: linear-gradient(180deg, #05060a, #0d0f16);
+            border: 2px solid #2b3144;
+            box-shadow: inset 0 0 40px rgba(255, 90, 31, .12), 0 0 40px rgba(255, 90, 31, .2)
+        }
+
+        .board .sc {
+            font-size: clamp(52px, 12vw, 100px);
+            text-shadow: 0 0 24px rgba(255, 90, 31, .85)
+        }
+
+        .clock {
+            font-size: clamp(36px, 8vw, 58px);
+            text-shadow: 0 0 18px rgba(255, 176, 32, .7)
+        }
+
+        input,
+        select,
+        textarea {
+            background: #0b0d12;
+            border-color: #2a3042
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 0;
+            border-color: var(--ac);
+            box-shadow: 0 0 0 3px rgba(255, 90, 31, .25)
+        }
+
+        button.b {
+            font: 400 17px 'Bebas Neue', sans-serif;
+            letter-spacing: .06em;
+            background: linear-gradient(135deg, var(--ac), #ff8a1f);
+            box-shadow: 0 4px 14px rgba(255, 90, 31, .35);
+            transition: .15s
+        }
+
+        button.b:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1)
+        }
+
+        button.g {
+            background: #232938;
+            box-shadow: none
+        }
+
+        button.d {
+            background: #d92d20;
+            box-shadow: none
+        }
+
+        th {
+            color: var(--gold);
+            font: 400 15px 'Bebas Neue', sans-serif;
+            letter-spacing: .08em
+        }
+
+        tr:hover td {
+            background: rgba(255, 90, 31, .07)
+        }
+
+        .vid {
+            border: 2px solid #2b3144;
+            box-shadow: 0 0 30px rgba(0, 0, 0, .6)
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            padding: 30px 16px 0;
+            border-bottom: 1px solid var(--br)
+        }
+
+        .hero>* {
+            position: relative
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            width: 380px;
+            height: 380px;
+            border: 2px solid rgba(255, 255, 255, .07);
+            border-radius: 50%;
+            transform: translate(-50%, -50%)
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 48%;
+            height: 2px;
+            background: rgba(255, 255, 255, .05)
+        }
+
+        .hero .big {
+            font: 400 clamp(80px, 22vw, 190px)/.9 'Bebas Neue', Impact, sans-serif;
+            letter-spacing: .08em;
+            background: linear-gradient(180deg, #fff 5%, var(--gold) 45%, var(--ac) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 6px 30px rgba(255, 90, 31, .5))
+        }
+
+        .hero .sub {
+            letter-spacing: .5em;
+            color: var(--mu);
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-top: 4px
+        }
+
+        .tick {
+            margin-top: 22px;
+            overflow: hidden;
+            white-space: nowrap;
+            background: var(--ac);
+            color: #000;
+            font: 400 17px 'Bebas Neue', sans-serif;
+            letter-spacing: .12em;
+            padding: 6px 0
+        }
+
+        .tick span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: mq 30s linear infinite
+        }
+
+        @keyframes mq {
+            to {
+                transform: translateX(-100%)
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        dialog {
+            background: var(--card);
+            color: var(--tx);
+            border: 1px solid var(--ac);
+            border-radius: 14px;
+            padding: 18px;
+            width: min(92vw, 340px)
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, .75)
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 class="logo"><svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="47" fill="#ff5a1f" stroke="#000" stroke-width="3" />
+                <g stroke="#1a0a02" stroke-width="3" fill="none">
+                    <path d="M3 50H97M50 3V97" />
+                    <path d="M16 16C40 38 40 62 16 84" />
+                    <path d="M84 16C60 38 60 62 84 84" />
+                </g>
+            </svg>
+            <div><b>RCBL</b><small>BASKETBALL LEAGUE</small></div>
+        </h1>
+        <nav id="nav"></nav>
+        <div><span id="who" class="mu"></span> <button class="b s" id="login"></button></div>
+    </header>
+    <dialog id="dlg">
+        <h2>Admin login</h2><input id="em" type="email" placeholder="Email"><input id="pw" type="password"
+            placeholder="Password" style="margin-top:8px">
+        <div class="row" style="margin-top:12px"><button class="b" onclick="doLogin()">Login</button><button class="b g"
+                onclick="$('#dlg').close()">Cancel</button></div>
+        <div id="lerr" class="mu"></div>
+    </dialog>
+    <section class="hero">
+        <div class="big">RCBL</div>
+        <div class="sub">Basketball League · Game Center</div>
+        <div class="tick"><span>RCBL ★ LIVE SCORES ★ STANDINGS ★ TEAM HIGHLIGHTS ★ PLAYER STATS ★ GAME DAY STARTS HERE ★
+                RCBL ★ LIVE SCORES ★ STANDINGS ★ TEAM HIGHLIGHTS ★ PLAYER STATS ★</span></div>
+    </section>
+    <main id="app"></main>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script>
+        const K = 'hoops_v1', $ = s => document.querySelector(s);
+        const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const uid = () => Math.random().toString(36).slice(2, 9);
+        const seed = () => ({ teams: [], players: [], highlights: [], history: [], sched: [], game: { home: '', away: '', hs: 0, as: 0, q: 1, time: 600, qlen: 600, on: false, at: 0, vt: 'none', vu: '', sc: 24, hf: 0, af: 0, hto: 5, ato: 5, gs: {}, sid: '' } });
+        let S = seed();
+        function save() { if (!admin || !db) return; const { game, ...data } = S; db.ref('rcbl').update({ game: clean(game), data: clean(data) }).catch(e => alert('Save failed: ' + e.message)) }
+        let tab = 'live', admin = false, run = null, fileUrl = '', stream = null;
+        const T = id => S.teams.find(t => t.id === id) || { name: '—', color: '#888' };
+        const P = id => S.players.find(p => p.id === id);
+        const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        const qn = q => q > 4 ? 'OT' + (q > 5 ? q - 4 : '') : 'Q' + q;
+        const tabs = [['live', 'Live Game'], ['teams', 'Teams'], ['players', 'Players'], ['hl', 'Highlights'], ['st', 'Standings'], ['hist', 'Results']];
+        function nav() {
+            $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" onclick="go('${k}')">${l}</button>`).join('');
+            document.body.classList.toggle('isadmin', admin); $('#who').textContent = admin ? 'Admin' : 'Viewer'; $('#login').textContent = admin ? 'Log out' : 'Admin login'
+        }
+        function go(k) { tab = k; render() }
+        $('#login').onclick = () => { if (admin || (auth && auth.currentUser)) auth.signOut(); else if (FBok) $('#dlg').showModal(); else alert('Firebase is not configured yet.') };
+        function render() { nav(); if (!ready) { $('#app').innerHTML = '<div class="card mu">' + (FBok ? 'Connecting to live data…' : 'Firebase is not configured yet. Open index.html and paste your Firebase config.') + '</div>'; return } ({ live: vLive, teams: vTeams, players: vPlayers, hl: vHl, st: vStand, hist: vHist })[tab](); }
+        const opts = (list, sel, f = x => x.name) => list.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(f(x))}</option>`).join('');
+
+        /* LIVE */
+        function vLive() {
+            const g = S.game, h = T(g.home), a = T(g.away);
+            const pl = S.players.filter(p => p.team === g.home || p.team === g.away);
+            $('#app').innerHTML = `${schedCard()}<div class="card"><div class="board">
+<div><div style="color:${h.color};font-weight:700">${esc(h.name)}</div><div class="sc" id="hs">${g.hs}</div><div style="color:#bbb;font-size:13px;margin-top:6px">${ex('h')}</div></div>
+<div><div class="mu" style="color:#aaa">${g.on ? '<span class="live"></span>LIVE' : 'PAUSED'}</div><div class="clock" id="clk">${fmt(cur().time)}</div><div style="color:#ff6b6b;font-weight:800;font-size:22px">⏱ <span id="sc">${cur().sc}</span></div><div style="font-weight:700" id="qq">${qn(g.q)}</div></div>
+<div><div style="color:${a.color};font-weight:700">${esc(a.name)}</div><div class="sc" id="as">${g.as}</div><div style="color:#bbb;font-size:13px;margin-top:6px">${ex('a')}</div></div></div></div>
+<div class="card"><h2>Live video</h2><div class="vid" id="vid">No video</div>
+<div class="row adm"><select id="vt"><option value="none">None</option><option value="url">YouTube / embed link</option><option value="file">Video file (this device only)</option><option value="cam">Camera (this device only)</option></select>
+<input id="vu" placeholder="Paste YouTube link" value="${esc(g.vu)}"><input type="file" id="vf" accept="video/*"><button class="b s" onclick="setVid()">Show</button></div></div>
+<div class="card adm"><h2>Game controls</h2>
+<div class="row"><select id="gh" onchange="setTeams()">${opts(S.teams, g.home)}</select><select id="ga" onchange="setTeams()">${opts(S.teams, g.away)}</select></div>
+<div class="row"><button class="b" onclick="toggle()">${g.on ? '⏸ Pause' : '▶ Start'} clock</button>
+<input id="tm" value="${fmt(cur().time)}" style="max-width:90px;flex:0 0 90px"><button class="b g s" onclick="setTime()">Set time</button>
+<select id="qs" onchange="S.game.q=+this.value;save();render()">${[1, 2, 3, 4, 5, 6].map(q => `<option value="${q}" ${q === g.q ? 'selected' : ''}>${qn(q)}</option>`).join('')}</select>
+<button class="b g s" onclick="nextQ()">Next quarter ›</button></div>
+<div class="row"><select id="sp">${opts(pl, '', p => `#${p.num} ${p.name} (${T(p.team).name})`)}</select>
+${[1, 2, 3].map(n => `<button class="b s" onclick="score(${n})">+${n}</button>`).join('')}<button class="b d s" onclick="score(-1)">−1</button>
+<button class="b g s" onclick="stat('reb')">+REB</button><button class="b g s" onclick="stat('ast')">+AST</button></div>
+<div class="row"><button class="b g s" onclick="sclk(24)">Shot clock 24</button><button class="b g s" onclick="sclk(14)">Shot clock 14</button><button class="b g s" onclick="foul('h')">+Foul ${esc(h.name)}</button><button class="b g s" onclick="foul('a')">+Foul ${esc(a.name)}</button><button class="b g s" onclick="tout('h')">Timeout ${esc(h.name)}</button><button class="b g s" onclick="tout('a')">Timeout ${esc(a.name)}</button></div><div class="mu">Points are credited to the selected player and their team. −1 removes a point.</div>
+<div class="row" style="margin-top:10px"><button class="b" onclick="finish()">✔ Finish &amp; save result</button><button class="b g" onclick="reset()">Reset scores</button></div></div>
+<div class="card"><h2>Box score</h2><div class="mu" style="margin-bottom:8px">${pgl()}</div><div class="tbl"><table><tr><th>Player</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th></tr>
+${pl.map(p => `<tr><td>#${p.num} ${esc(p.name)}</td><td>${esc(T(p.team).name)}</td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td></tr>`).join('')}</table></div></div>`;
+            $('#vt') && ($('#vt').value = g.vt); drawVid()
+        }
+        const cur = () => { const g = S.game; if (!g.on) return { time: g.time, sc: g.sc }; const e = Math.floor((now() - g.at) / 1000); return { time: Math.max(0, g.time - e), sc: Math.max(0, g.sc - e) } };
+        function anchor() { const g = S.game; if (g.on) { const c = cur(); g.time = c.time; g.sc = c.sc; g.at = now() } }
+        function pause() { const g = S.game; anchor(); g.on = false; g.at = 0 }
+        function tick() { const c = cur(), g = S.game; $('#clk') && ($('#clk').textContent = fmt(c.time)); $('#sc') && ($('#sc').textContent = c.sc); if (admin && g.on && (c.time <= 0 || c.sc <= 0)) { pause(); upd() } }
+        setInterval(tick, 250);
+        function upd() { const g = S.game; save(); if (tab === 'live') vLive() }
+        function setTeams() { if ($('#gh').value === $('#ga').value) return alert('Pick two different teams'); S.game.home = $('#gh').value; S.game.away = $('#ga').value; S.game.sid = ''; reset() }
+        function toggle() { const g = S.game; if (g.on) pause(); else { g.on = true; g.at = now() } upd() }
+        function setTime() { const m = $('#tm').value.split(':'); const s = (+m[0] || 0) * 60 + (+m[1] || 0); anchor(); S.game.time = s; upd() }
+        function nextQ() { const g = S.game; pause(); g.q = Math.min(g.q + 1, 6); g.time = g.q > 4 ? 300 : g.qlen; g.hf = g.af = 0; g.sc = 24; upd() }
+        function score(n) {
+            const g = S.game, id = $('#sp').value, p = P(id); if (!p) return; const side = p.team === g.home ? 'hs' : 'as';
+            const s = gst(id); if (n < 0 && (g[side] < 1 || s.pts < 1 || p.pts < 1)) return; g[side] += n; p.pts += n; s.pts += n; anchor(); if (n > 0) g.sc = 24; upd()
+        }
+        function stat(k) { const p = P($('#sp').value); if (p) { p[k]++; gst(p.id)[k]++; upd() } }
+        function reset() { const g = S.game; g.hs = g.as = 0; g.hf = g.af = 0; g.hto = g.ato = 5; g.sc = 24; g.gs = {}; g.q = 1; g.time = g.qlen; g.on = false; g.at = 0; upd() }
+        function finish() { const g = S.game; if (!confirm('Save this game to Results?')) return; const sc = S.sched.find(x => x.id === g.sid); if (sc) { sc.status = 'final'; sc.hs = g.hs; sc.as = g.as } g.sid = ''; S.history.unshift({ id: uid(), date: new Date().toLocaleString(), home: g.home, away: g.away, hs: g.hs, as: g.as, pog: pog() }); reset(); tab = 'hist'; render() }
+        function ytEmbed(u) { const m = u.match(/(?:v=|youtu\.be\/|embed\/|live\/)([\w-]{11})/); return m ? 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1' : u }
+        async function setVid() {
+            const g = S.game; g.vt = $('#vt').value; g.vu = $('#vu').value.trim();
+            if (g.vt === 'file') { const f = $('#vf').files[0]; if (f) { fileUrl = URL.createObjectURL(f) } }
+            if (g.vt === 'cam') { try { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }) } catch (e) { alert('Camera not available: ' + e.message); g.vt = 'none' } }
+            save(); drawVid()
+        }
+        function drawVid() {
+            const g = S.game, v = $('#vid'); if (!v) return;
+            if (g.vt === 'url' && g.vu) v.innerHTML = `<iframe src="${esc(ytEmbed(g.vu))}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+            else if (g.vt === 'file' && fileUrl) v.innerHTML = `<video src="${fileUrl}" controls autoplay></video>`;
+            else if (g.vt === 'cam' && stream) { v.innerHTML = '<video autoplay muted playsinline></video>'; v.firstChild.srcObject = stream }
+            else v.textContent = admin && g.vt === 'file' ? 'Choose a video file, then press Show' : 'No video'
+        }
+
+        const ex = s => { const g = S.game, f = g[s + 'f']; return `Fouls ${f}${f >= 5 ? ' <b style="color:#ffb020">BONUS</b>' : ''} · Timeouts ${g[s + 'to']}` };
+        const gst = id => { const g = S.game; g.gs = g.gs || {}; return g.gs[id] = g.gs[id] || { pts: 0, reb: 0, ast: 0 } };
+        function pog() { const g = S.game; let b = null, bs = 0; for (const id in g.gs) { const s = g.gs[id], v = s.pts + s.reb * 1.2 + s.ast * 1.5; if (v > bs && P(id)) { bs = v; b = id } } return b ? { name: P(b).name, team: P(b).team, ...g.gs[b] } : null }
+        function pgl() { const b = pog(); return b ? `⭐ Player of the game (so far): <b>${esc(b.name)}</b> — ${b.pts} pts, ${b.reb} reb, ${b.ast} ast` : '⭐ Player of the game: no stats yet' }
+        function sclk(n) { anchor(); S.game.sc = n; upd() }
+        function foul(s) { S.game[s + 'f']++; upd() }
+        function tout(s) { const g = S.game, k = s + 'to'; if (g[k] < 1) return alert('No timeouts left'); g[k]--; pause(); upd() }
+        function vStand() {
+            const r = S.teams.map(t => { let w = 0, l = 0, pf = 0, pa = 0; S.history.forEach(h => { let m, o; if (h.home === t.id) { m = h.hs; o = h.as } else if (h.away === t.id) { m = h.as; o = h.hs } else return; pf += m; pa += o; m > o ? w++ : l++ }); return { t, w, l, pf, pa, gp: w + l } }).sort((a, b) => (b.w / (b.gp || 1)) - (a.w / (a.gp || 1)) || (b.pf - b.pa) - (a.pf - a.pa));
+            const top = [...S.players].sort((a, b) => b.pts - a.pts).slice(0, 5);
+            $('#app').innerHTML = `<div class="card"><h2>Standings</h2><div class="tbl"><table><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>PCT</th><th>PF</th><th>PA</th><th>DIFF</th></tr>${r.map((x, i) => `<tr><td>${i + 1}</td><td><span class="tag" style="background:${x.t.color}">${esc(x.t.name)}</span></td><td>${x.gp}</td><td>${x.w}</td><td>${x.l}</td><td>${x.gp ? (x.w / x.gp).toFixed(3) : '—'}</td><td>${x.pf}</td><td>${x.pa}</td><td>${x.pf - x.pa > 0 ? '+' : ''}${x.pf - x.pa}</td></tr>`).join('')}</table></div></div><div class="card"><h2>Top scorers</h2><div class="tbl"><table><tr><th>Player</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th></tr>${top.map(p => `<tr><td>#${p.num} ${esc(p.name)}</td><td>${esc(T(p.team).name)}</td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td></tr>`).join('')}</table></div></div>`
+        }
+        /* SCHEDULE */
+        let schDay = '';
+        const fd = d => new Date(d + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        function schedCard() {
+            const L = S.sched.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+            const ds = [...new Set(L.map(x => x.date))]; const auto = (L.find(x => x.status !== 'final') || L[L.length - 1] || {}).date;
+            const day = ds.includes(schDay) ? schDay : auto; const gs = L.filter(x => x.date === day);
+            return `<div class="card"><h2>Game Schedule</h2>
+${ds.length ? `<div class="row"><select onchange="schDay=this.value;render()">${ds.map(d => `<option value="${d}" ${d === day ? 'selected' : ''}>${fd(d)}</option>`).join('')}</select></div>` : ''}
+${gs.map(x => { const h = T(x.home), a = T(x.away), cur = S.game.sid === x.id; return `<div class="row" style="border-bottom:1px solid var(--br);padding:8px 0"><div style="flex:0 0 80px;font:400 24px 'Bebas Neue',sans-serif;color:var(--gold)">${esc(x.time || 'TBA')}</div><div style="flex:2"><b style="color:${h.color}">${esc(h.name)}</b> vs <b style="color:${a.color}">${esc(a.name)}</b><div class="mu">📍 ${esc(x.venue || 'TBA')}</div></div><div style="flex:0 0 auto">${x.status === 'final' ? `<span class="tag" style="background:#444">FINAL ${x.hs}–${x.as}</span>` : cur ? '<span class="tag" style="background:var(--bad)">● LIVE</span>' : '<span class="tag" style="background:#1971c2">UPCOMING</span>'}</div><div class="adm row" style="flex:0 0 auto;margin:0">${x.status !== 'final' && !cur ? `<button class="b s" onclick="loadSched('${x.id}')">Load</button>` : ''}<button class="b d s" onclick="delSched('${x.id}')">✕</button></div></div>` }).join('') || '<div class="mu">No games scheduled yet.</div>'}
+<div class="row adm" style="margin-top:10px"><input type="date" id="sd"><input type="time" id="st"><input id="sv" placeholder="Venue"><select id="sh">${opts(S.teams, '')}</select><select id="sa">${opts(S.teams, S.teams[1] && S.teams[1].id)}</select><button class="b" onclick="addSched()">Add game</button></div></div>`
+        }
+        function addSched() { const d = $('#sd').value, h = $('#sh').value, a = $('#sa').value; if (!d || !h || !a || h === a) return alert('Pick a date and two different teams'); S.sched.push({ id: uid(), date: d, time: $('#st').value, venue: $('#sv').value.trim(), home: h, away: a, status: 'upcoming' }); schDay = d; save(); render() }
+        function delSched(id) { if (!confirm('Delete this scheduled game?')) return; S.sched = S.sched.filter(x => x.id !== id); if (S.game.sid === id) S.game.sid = ''; save(); render() }
+        function loadSched(id) { const x = S.sched.find(s => s.id === id); if (!x) return; if ((S.game.hs || S.game.as) && !confirm('Current scores will be reset. Continue?')) return; const g = S.game; g.home = x.home; g.away = x.away; g.sid = id; reset() }
+        /* TEAMS */
+        function vTeams() {
+            $('#app').innerHTML = `<div class="card adm"><h2>Add team</h2><div class="row"><input id="tn" placeholder="Team name"><input id="tc" placeholder="Coach"><input id="tcol" type="color" value="#e8590c" style="max-width:60px"><button class="b" onclick="addTeam()">Add</button></div></div>
+<div class="grid">${S.teams.map(t => {
+                const ps = S.players.filter(p => p.team === t.id); const w = S.history.filter(h => (h.home === t.id && h.hs > h.as) || (h.away === t.id && h.as > h.hs)).length; const l = S.history.filter(h => (h.home === t.id || h.away === t.id)).length - w;
+                return `<div class="card" style="border-top:4px solid ${t.color};margin:0"><h2>${esc(t.name)}</h2><div class="mu">Coach: ${esc(t.coach || '—')}</div>
+<p><b>${w}</b>W – <b>${l}</b>L · ${ps.length} players · ${S.highlights.filter(h => h.team === t.id).length} highlights</p>
+<div class="mu">${ps.map(p => '#' + p.num + ' ' + esc(p.name)).join('<br>') || 'No players'}</div>
+<div class="row adm" style="margin-top:8px"><button class="b d s" onclick="delTeam('${t.id}')">Delete team</button></div></div>`
+            }).join('')}</div>`
+        }
+        function addTeam() { const n = $('#tn').value.trim(); if (!n) return; S.teams.push({ id: uid(), name: n, coach: $('#tc').value.trim(), color: $('#tcol').value }); save(); render() }
+        function delTeam(id) {
+            if (!confirm('Delete team and its players/highlights?')) return; S.teams = S.teams.filter(t => t.id !== id); S.players = S.players.filter(p => p.team !== id); S.highlights = S.highlights.filter(h => h.team !== id); S.history = S.history.filter(h => h.home !== id && h.away !== id); S.sched = S.sched.filter(x => x.home !== id && x.away !== id);
+            if (S.game.home === id || S.game.away === id) { const r = S.teams.map(t => t.id); S.game.home = r[0] || ''; S.game.away = r[1] || ''; S.game.hs = S.game.as = 0 } save(); render()
+        }
+
+        /* PLAYERS */
+        function vPlayers() {
+            $('#app').innerHTML = `<div class="card adm"><h2>Add player</h2><div class="row"><input id="pn" placeholder="Name"><input id="pnum" type="number" placeholder="No." style="max-width:80px"><select id="pp">${['PG', 'SG', 'SF', 'PF', 'C'].map(x => `<option>${x}</option>`).join('')}</select><select id="pt">${opts(S.teams, '')}</select><button class="b" onclick="addPlayer()">Add</button></div></div>
+<div class="card"><h2>Players (${S.players.length})</h2><div class="tbl"><table><tr><th>#</th><th>Name</th><th>Pos</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th><th class="adm"></th></tr>
+${S.players.map(p => `<tr><td>${p.num}</td><td>${esc(p.name)}</td><td>${p.pos}</td><td><span class="tag" style="background:${T(p.team).color}">${esc(T(p.team).name)}</span></td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td><td class="adm"><button class="b d s" onclick="delPlayer('${p.id}')">✕</button></td></tr>`).join('')}</table></div></div>`
+        }
+        function addPlayer() { const n = $('#pn').value.trim(), t = $('#pt').value; if (!n || !t) return alert('Name and team required'); S.players.push({ id: uid(), name: n, num: +$('#pnum').value || 0, pos: $('#pp').value, team: t, pts: 0, reb: 0, ast: 0 }); save(); render() }
+        function delPlayer(id) { if (!confirm('Delete player?')) return; S.players = S.players.filter(p => p.id !== id); S.highlights = S.highlights.filter(h => h.player !== id); save(); render() }
+
+        /* HIGHLIGHTS */
+        function vHl() {
+            $('#app').innerHTML = `<div class="card adm"><h2>Add team highlight</h2><div class="row"><select id="ht" onchange="hlPl()">${opts(S.teams, '')}</select><select id="hp"></select></div>
+<div class="row"><input id="hti" placeholder="Title (e.g. Buzzer-beater vs Titans)"><input id="hu" placeholder="Video link (optional)"></div><textarea id="hn" rows="2" placeholder="Notes"></textarea><div class="row" style="margin-top:8px"><button class="b" onclick="addHl()">Add highlight</button></div></div>
+<div class="grid">${S.highlights.map(h => {
+                const p = P(h.player), t = T(h.team); return `<div class="card" style="margin:0;border-top:4px solid ${t.color}"><span class="tag" style="background:${t.color}">${esc(t.name)}</span><h2 style="margin-top:8px">${esc(h.title)}</h2><div class="mu">⭐ ${p ? esc(p.name) + ' #' + p.num : '—'}</div><p>${esc(h.note)}</p>
+${h.url ? `<div class="vid" style="margin-bottom:8px"><iframe src="${esc(ytEmbed(h.url))}" allowfullscreen></iframe></div>` : ''}<div class="row adm"><button class="b d s" onclick="delHl('${h.id}')">Delete</button></div></div>`
+            }).join('') || '<div class="card mu">No highlights yet.</div>'}</div>`; hlPl()
+        }
+        function hlPl() { const t = $('#ht'); if (!t) return; $('#hp').innerHTML = opts(S.players.filter(p => p.team === t.value), '', p => `#${p.num} ${p.name}`) }
+        function addHl() { const t = $('#ht').value, ti = $('#hti').value.trim(); if (!t || !ti) return alert('Team and title required'); S.highlights.unshift({ id: uid(), team: t, player: $('#hp').value, title: ti, note: $('#hn').value, url: $('#hu').value.trim() }); save(); render() }
+        function delHl(id) { S.highlights = S.highlights.filter(h => h.id !== id); save(); render() }
+
+        /* RESULTS */
+        function vHist() {
+            $('#app').innerHTML = `<div class="card"><h2>Game results</h2>${S.history.map(r => `<div class="row" style="border-bottom:1px solid var(--br);padding:8px 0"><div><b>${esc(T(r.home).name)}</b> ${r.hs} – ${r.as} <b>${esc(T(r.away).name)}</b><div class="mu">${r.date}</div>${r.pog ? `<div class="mu">⭐ Player of the game: <b>${esc(r.pog.name)}</b> — ${r.pog.pts} pts, ${r.pog.reb} reb, ${r.pog.ast} ast</div>` : ''}</div><button class="b d s adm" style="flex:0" onclick="S.history=S.history.filter(x=>x.id!=='${r.id}');save();render()">✕</button></div>`).join('') || '<div class="mu">No finished games yet. Finish a live game to save it here.</div>'}</div>
+<div class="card adm"><h2>Backup &amp; data</h2><div class="row"><button class="b g" onclick="exportData()">⬇ Export backup</button><label style="cursor:pointer;padding:8px 14px;border-radius:8px;background:#232938;flex:0 0 auto">⬆ Import backup<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><button class="b d" onclick="if(confirm('Reset everything?')){S=seed();save();render()}">Reset all data</button></div>`}
+        /* FIREBASE */
+        const FB = {
+            apiKey: "AIzaSyBsY8ZN4-ItS6EgaOKevn7h_XSsmTS4zTg",
+            authDomain: "rcbl-217a4.firebaseapp.com",
+            databaseURL: "https://rcbl-217a4-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "rcbl-217a4",
+            storageBucket: "rcbl-217a4.firebasestorage.app",
+            messagingSenderId: "872107555963",
+            appId: "1:872107555963:web:e29fb504c7acba8fa4f6de",
+            measurementId: "G-6ZJTCK1X9S"
+        };
+        const FBok = !FB.apiKey.startsWith("YOUR");
+        let db = null, auth = null, off = 0, ready = false;
+        const now = () => Date.now() + off;
+        const clean = o => JSON.parse(JSON.stringify(o));
+        function norm() { const g = S.game || {};['teams', 'players', 'highlights', 'history', 'sched'].forEach(k => S[k] = S[k] || []); S.game = { sc: 24, hf: 0, af: 0, hto: 5, ato: 5, gs: {}, sid: '', at: 0, ...g } }
+        function doLogin() { $('#lerr').textContent = ''; auth.signInWithEmailAndPassword($('#em').value.trim(), $('#pw').value).then(() => $('#dlg').close()).catch(e => { $('#lerr').textContent = e.message }) }
+        function exportData() { const b = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rcbl-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click() }
+        function importData(i) { const f = i.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.teams) throw 0; if (!confirm('Replace ALL data with this backup?')) return; S = o; norm(); save(); render() } catch (e) { alert('Invalid backup file') } }) }
+        if (FBok) {
+            firebase.initializeApp(FB); db = firebase.database(); auth = firebase.auth();
+            db.ref('.info/serverTimeOffset').on('value', x => { off = x.val() || 0 });
+            db.ref('rcbl/data').on('value', x => { Object.assign(S, { teams: [], players: [], highlights: [], history: [], sched: [] }, x.val() || {}); norm(); ready = true; render() });
+            db.ref('rcbl/game').on('value', x => { if (x.val()) S.game = x.val(); norm(); ready = true; render() });
+            auth.onAuthStateChanged(async u => { admin = false; if (u) { try { admin = (await db.ref('admins/' + u.uid).once('value')).val() === true } catch (e) { } if (!admin) alert('This account is not an admin.') } render() })
+        }
+        render();
+    </script>
+</body>
+
+</html>
