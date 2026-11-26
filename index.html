@@ -105,11 +105,10 @@ $('#app').innerHTML=`${schedCard()}<div class="card"><div class="board">
 <button class="b g s" onclick="nextQ()">Next quarter ›</button></div>
 <div class="row"><select id="sp">${opts(pl,'',p=>`#${p.num} ${p.name} (${T(p.team).name})`)}</select>
 ${[1,2,3].map(n=>`<button class="b s" onclick="score(${n})">+${n}</button>`).join('')}<button class="b d s" onclick="score(-1)">−1</button>
-<button class="b g s" onclick="stat('reb')">+REB</button><button class="b g s" onclick="stat('ast')">+AST</button></div>
-<div class="row"><button class="b g s" onclick="sclk(24)">Shot clock 24</button><button class="b g s" onclick="sclk(14)">Shot clock 14</button><button class="b g s" onclick="foul('h')">+Foul ${esc(h.name)}</button><button class="b g s" onclick="foul('a')">+Foul ${esc(a.name)}</button><button class="b g s" onclick="tout('h')">Timeout ${esc(h.name)}</button><button class="b g s" onclick="tout('a')">Timeout ${esc(a.name)}</button></div><div class="mu">Points are credited to the selected player and their team. −1 removes a point.</div>
+<button class="b g s" onclick="stat('reb')">+REB</button><button class="b g s" onclick="stat('ast')">+AST</button><button class="b d s" onclick="pfoul(1)">+FOUL</button><button class="b g s" onclick="pfoul(-1)">−FOUL</button></div>
+<div class="row"><button class="b g s" onclick="sclk(24)">Shot clock 24</button><button class="b g s" onclick="sclk(14)">Shot clock 14</button><button class="b g s" onclick="foul('h')">+Team foul ${esc(h.name)}</button><button class="b g s" onclick="foul('a')">+Team foul ${esc(a.name)}</button><button class="b g s" onclick="tout('h')">Timeout ${esc(h.name)}</button><button class="b g s" onclick="tout('a')">Timeout ${esc(a.name)}</button></div><div class="mu">Points are credited to the selected player and their team. −1 removes a point.</div>
 <div class="row" style="margin-top:10px"><button class="b" onclick="finish()">✔ Finish &amp; save result</button><button class="b g" onclick="reset()">Reset scores</button></div></div>
-<div class="card"><h2>Box score</h2><div class="mu" style="margin-bottom:8px">${pgl()}</div><div class="tbl"><table><tr><th>Player</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th></tr>
-${pl.map(p=>`<tr><td>#${p.num} ${esc(p.name)}</td><td>${esc(T(p.team).name)}</td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td></tr>`).join('')}</table></div></div>`;
+<div class="card"><h2>Box score — this game</h2><div class="mu" style="margin-bottom:8px">${pgl()}</div><div class="tbl"><table><tr><th>Player</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th><th>PF</th></tr>${pl.map(boxRow).join('')}</table></div></div>`;
 $('#vt')&&($('#vt').value=g.vt);drawVid()}
 const cur=()=>{const g=S.game;if(!g.on)return{time:g.time,sc:g.sc};const e=Math.floor((now()-g.at)/1000);return{time:Math.max(0,g.time-e),sc:Math.max(0,g.sc-e)}};
 function anchor(){const g=S.game;if(g.on){const c=cur();g.time=c.time;g.sc=c.sc;g.at=now()}}
@@ -122,7 +121,7 @@ function toggle(){const g=S.game;if(g.on)pause();else{if(g.time<=0)return alert(
 function setTime(){const m=$('#tm').value.split(':');const s=(+m[0]||0)*60+(+m[1]||0);anchor();S.game.time=s;upd()}
 function nextQ(){const g=S.game;pause();g.q=Math.min(g.q+1,6);g.time=g.q>4?300:g.qlen;g.hf=g.af=0;g.sc=24;upd()}
 function score(n){const g=S.game,id=$('#sp').value,p=P(id);if(!p)return;const side=p.team===g.home?'hs':'as';
-const s=gst(id);if(n<0&&(g[side]<1||s.pts<1||p.pts<1))return;g[side]+=n;p.pts+=n;s.pts+=n;anchor();if(n>0)g.sc=24;upd()}
+const s=gst(id);if(n>0&&(s.pf||0)>=FOUL_OUT&&!confirm(p.name+' is fouled out. Add points anyway?'))return;if(n<0&&(g[side]<1||s.pts<1||p.pts<1))return;g[side]+=n;p.pts+=n;s.pts+=n;anchor();if(n>0)g.sc=24;upd()}
 function stat(k){const p=P($('#sp').value);if(p){p[k]++;gst(p.id)[k]++;upd()}}
 function reset(){const g=S.game;g.hs=g.as=0;g.hf=g.af=0;g.hto=g.ato=5;g.sc=24;g.gs={};g.q=1;g.time=g.qlen;g.on=false;g.at=0;upd()}
 function finish(){const g=S.game;if(!confirm('Save this game to Results?'))return;const sc=S.sched.find(x=>x.id===g.sid);if(sc){sc.status='final';sc.hs=g.hs;sc.as=g.as}g.sid='';S.history.unshift({id:uid(),date:new Date().toLocaleString(),home:g.home,away:g.away,hs:g.hs,as:g.as,pog:pog()});reset();tab='hist';render()}
@@ -138,7 +137,7 @@ else if(g.vt==='cam'&&stream){v.innerHTML='<video autoplay muted playsinline></v
 else v.textContent=admin&&g.vt==='file'?'Choose a video file, then press Show':'No video'}
 
 const ex=s=>{const g=S.game,f=g[s+'f'];return `Fouls ${f}${f>=5?' <b style="color:#ffb020">BONUS</b>':''} · Timeouts ${g[s+'to']}`};
-const gst=id=>{const g=S.game;g.gs=g.gs||{};return g.gs[id]=g.gs[id]||{pts:0,reb:0,ast:0}};
+const gst=id=>{const g=S.game;g.gs=g.gs||{};return g.gs[id]=g.gs[id]||{pts:0,reb:0,ast:0,pf:0}};
 function pog(){const g=S.game;let b=null,bs=0;for(const id in g.gs){const s=g.gs[id],v=s.pts+s.reb*1.2+s.ast*1.5;if(v>bs&&P(id)){bs=v;b=id}}return b?{name:P(b).name,team:P(b).team,...g.gs[b]}:null}
 function pgl(){const b=pog();return b?`⭐ Player of the game (so far): <b>${esc(b.name)}</b> — ${b.pts} pts, ${b.reb} reb, ${b.ast} ast`:'⭐ Player of the game: no stats yet'}
 function sclk(n){anchor();S.game.sc=n;upd()}
@@ -147,6 +146,9 @@ function tout(s){const g=S.game,k=s+'to';if(g[k]<1)return alert('No timeouts lef
 function vStand(){const r=S.teams.map(t=>{let w=0,l=0,pf=0,pa=0;S.history.forEach(h=>{let m,o;if(h.home===t.id){m=h.hs;o=h.as}else if(h.away===t.id){m=h.as;o=h.hs}else return;pf+=m;pa+=o;m>o?w++:l++});return{t,w,l,pf,pa,gp:w+l}}).sort((a,b)=>(b.w/(b.gp||1))-(a.w/(a.gp||1))||(b.pf-b.pa)-(a.pf-a.pa));
 const top=[...S.players].sort((a,b)=>b.pts-a.pts).slice(0,5);
 $('#app').innerHTML=`<div class="card"><h2>Standings</h2><div class="tbl"><table><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>PCT</th><th>PF</th><th>PA</th><th>DIFF</th></tr>${r.map((x,i)=>`<tr><td>${i+1}</td><td><span class="tag" style="background:${x.t.color}">${esc(x.t.name)}</span></td><td>${x.gp}</td><td>${x.w}</td><td>${x.l}</td><td>${x.gp?(x.w/x.gp).toFixed(3):'—'}</td><td>${x.pf}</td><td>${x.pa}</td><td>${x.pf-x.pa>0?'+':''}${x.pf-x.pa}</td></tr>`).join('')}</table></div></div><div class="card"><h2>Top scorers</h2><div class="tbl"><table><tr><th>Player</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th></tr>${top.map(p=>`<tr><td>#${p.num} ${esc(p.name)}</td><td>${esc(T(p.team).name)}</td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td></tr>`).join('')}</table></div></div>`}
+const FOUL_OUT=5;
+function boxRow(p){const s=(S.game.gs||{})[p.id]||{},f=s.pf||0;const b=f>=FOUL_OUT?'<span class="tag" style="background:#d92d20">FOULED OUT</span>':f===FOUL_OUT-1?'<span class="tag" style="background:#e8a100">FOUL TROUBLE</span>':'';return `<tr${f>=FOUL_OUT?' style="opacity:.55"':''}><td>#${p.num} ${esc(p.name)} ${b}</td><td>${esc(T(p.team).name)}</td><td>${s.pts||0}</td><td>${s.reb||0}</td><td>${s.ast||0}</td><td><b>${f}</b></td></tr>`}
+function pfoul(d){const g=S.game,id=$('#sp').value,p=P(id);if(!p)return;const s=gst(id);if(d<0&&!(s.pf>0))return;s.pf=(s.pf||0)+d;p.pf=Math.max(0,(p.pf||0)+d);const k=p.team===g.home?'hf':'af';g[k]=Math.max(0,g[k]+d);if(d>0&&s.pf===FOUL_OUT)alert(p.name+' has '+FOUL_OUT+' fouls — FOULED OUT');upd()}
 /* SCHEDULE */
 let schDay='';
 const fd=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
@@ -173,8 +175,8 @@ if(S.game.home===id||S.game.away===id){const r=S.teams.map(t=>t.id);S.game.home=
 
 /* PLAYERS */
 function vPlayers(){$('#app').innerHTML=`<div class="card adm"><h2>Add player</h2><div class="row"><input id="pn" placeholder="Name"><input id="pnum" type="number" placeholder="No." style="max-width:80px"><select id="pp">${['PG','SG','SF','PF','C'].map(x=>`<option>${x}</option>`).join('')}</select><select id="pt">${opts(S.teams,'')}</select><button class="b" onclick="addPlayer()">Add</button></div></div>
-<div class="card"><h2>Players (${S.players.length})</h2><div class="tbl"><table><tr><th>#</th><th>Name</th><th>Pos</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th><th class="adm"></th></tr>
-${S.players.map(p=>`<tr><td>${p.num}</td><td>${esc(p.name)}</td><td>${p.pos}</td><td><span class="tag" style="background:${T(p.team).color}">${esc(T(p.team).name)}</span></td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td><td class="adm"><button class="b d s" onclick="delPlayer('${p.id}')">✕</button></td></tr>`).join('')}</table></div></div>`}
+<div class="card"><h2>Players (${S.players.length})</h2><div class="tbl"><table><tr><th>#</th><th>Name</th><th>Pos</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th><th>PF</th><th class="adm"></th></tr>
+${S.players.map(p=>`<tr><td>${p.num}</td><td>${esc(p.name)}</td><td>${p.pos}</td><td><span class="tag" style="background:${T(p.team).color}">${esc(T(p.team).name)}</span></td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td><td>${p.pf||0}</td><td class="adm"><button class="b d s" onclick="delPlayer('${p.id}')">✕</button></td></tr>`).join('')}</table></div></div>`}
 function addPlayer(){const n=$('#pn').value.trim(),t=$('#pt').value;if(!n||!t)return alert('Name and team required');S.players.push({id:uid(),name:n,num:+$('#pnum').value||0,pos:$('#pp').value,team:t,pts:0,reb:0,ast:0});save();render()}
 function delPlayer(id){if(!confirm('Delete player?'))return;S.players=S.players.filter(p=>p.id!==id);S.highlights=S.highlights.filter(h=>h.player!==id);save();render()}
 
