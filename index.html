@@ -814,7 +814,7 @@
             display: flex;
             align-items: center;
             gap: 22px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             padding-bottom: 24px
         }
 
@@ -854,6 +854,24 @@
             color: #cdd8f0;
             margin-top: 8px;
             font-size: 14px
+        }
+
+        @media(max-width:600px) {
+            .hwrap {
+                gap: 14px
+            }
+
+            .herologo {
+                width: clamp(76px, 24vw, 110px)
+            }
+
+            .htitle {
+                font-size: clamp(56px, 17vw, 90px)
+            }
+
+            .hsub {
+                display: none
+            }
         }
 
         .tick {
@@ -1031,7 +1049,6 @@
     <section class="hero">
         <div class="hwrap"><img data-logo="lg" alt="RCBL Basketball League" class="herologo">
             <div>
-                <div class="eyebrow">Official Game Center · Since 2022</div>
                 <div class="htitle">RCBL</div>
                 <div class="seas">Season 8</div>
                 <div class="hsub">Live scores · Standings · Team highlights · Player stats</div>
