@@ -569,6 +569,124 @@
             border-radius: 28px;
             box-shadow: 0 12px 50px rgba(255, 90, 31, .45), 0 0 0 2px rgba(255, 255, 255, .08)
         }
+
+        .sec {
+            margin-bottom: 14px
+        }
+
+        .lbl {
+            font: 400 15px 'Bebas Neue', sans-serif;
+            letter-spacing: .1em;
+            color: var(--mu);
+            margin-bottom: 6px
+        }
+
+        .ctl {
+            overflow: visible
+        }
+
+        button.big {
+            padding: 14px 18px;
+            font-size: 24px;
+            min-width: 64px;
+            flex: 1
+        }
+
+        button[disabled] {
+            opacity: .35;
+            pointer-events: none
+        }
+
+        .pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .pill {
+            flex: 1;
+            min-width: 50px;
+            padding: 9px 6px;
+            border: 1px solid var(--br);
+            background: #0b0d12;
+            color: var(--tx);
+            border-radius: 8px;
+            font: 400 17px 'Bebas Neue', sans-serif;
+            letter-spacing: .05em;
+            cursor: pointer
+        }
+
+        .pill.on {
+            background: var(--ac);
+            border-color: var(--ac);
+            color: #fff
+        }
+
+        .teams2 {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))
+        }
+
+        .tp {
+            background: #0b0d12;
+            border-radius: 10px;
+            padding: 10px
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        .chip {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 7px 10px;
+            border: 1px solid var(--br);
+            background: var(--card);
+            color: var(--tx);
+            border-radius: 10px;
+            cursor: pointer;
+            font: 600 14px Barlow, sans-serif;
+            text-align: left;
+            min-width: 104px
+        }
+
+        .chip small {
+            color: var(--mu);
+            font-weight: 400;
+            font-size: 11px
+        }
+
+        .chip.on {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px var(--gold) inset;
+            background: #2a2112
+        }
+
+        .chip.out {
+            opacity: .45;
+            border-color: var(--bad)
+        }
+
+        .pad {
+            position: sticky;
+            bottom: env(safe-area-inset-bottom, 0px);
+            z-index: 4;
+            background: #0f1218;
+            border: 1px solid var(--ac);
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 8px;
+            box-shadow: 0 -8px 24px rgba(0, 0, 0, .7)
+        }
+
+        .pad .row {
+            margin-bottom: 6px
+        }
     </style>
 </head>
 
@@ -619,30 +737,53 @@
         const opts = (list, sel, f = x => x.name) => list.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(f(x))}</option>`).join('');
 
         /* LIVE */
+        let selP = '', lastKey = {};
         function vLive() {
-            const g = S.game, h = T(g.home), a = T(g.away);
-            const pl = S.players.filter(p => p.team === g.home || p.team === g.away);
-            $('#app').innerHTML = `${schedCard()}<div class="card"><div class="board">
-<div><div style="color:${h.color};font-weight:700">${esc(h.name)}</div><div class="sc" id="hs">${g.hs}</div><div style="color:#bbb;font-size:13px;margin-top:6px">${ex('h')}</div></div>
-<div><div class="mu" style="color:#aaa">${g.on ? '<span class="live"></span>LIVE' : 'PAUSED'}</div><div class="clock" id="clk">${fmt(cur().time)}</div><div style="color:#ff6b6b;font-weight:800;font-size:22px">⏱ <span id="sc">${cur().sc}</span></div><div style="font-weight:700" id="qq">${qn(g.q)}</div></div>
-<div><div style="color:${a.color};font-weight:700">${esc(a.name)}</div><div class="sc" id="as">${g.as}</div><div style="color:#bbb;font-size:13px;margin-top:6px">${ex('a')}</div></div></div></div>
-<div class="card"><h2>Live video</h2><div class="vid" id="vid">No video</div>
-<div class="row adm"><select id="vt"><option value="none">None</option><option value="url">YouTube / Facebook Live link</option><option value="file">Video file (this device only)</option><option value="cam">Camera (this device only)</option></select>
-<input id="vu" placeholder="Paste YouTube or Facebook video link" value="${esc(g.vu)}"><input type="file" id="vf" accept="video/*"><button class="b s" onclick="setVid()">Show</button></div></div>
-<div class="card adm"><h2>Game controls</h2>
-<div class="row"><select id="gh" onchange="setTeams()">${opts(S.teams, g.home)}</select><select id="ga" onchange="setTeams()">${opts(S.teams, g.away)}</select></div>
-<div class="row"><button class="b" onclick="toggle()">${g.on ? '⏸ Pause' : '▶ Start'} clock</button>
-<input id="tm" value="${fmt(cur().time)}" style="max-width:90px;flex:0 0 90px"><button class="b g s" onclick="setTime()">Set time</button>
-<select id="qs" onchange="S.game.q=+this.value;save();render()">${[1, 2, 3, 4, 5, 6].map(q => `<option value="${q}" ${q === g.q ? 'selected' : ''}>${qn(q)}</option>`).join('')}</select>
-<button class="b g s" onclick="nextQ()">Next quarter ›</button></div>
-<div class="row"><select id="sp">${opts(pl, '', p => `#${p.num} ${p.name} (${T(p.team).name})`)}</select>
-${[1, 2, 3].map(n => `<button class="b s" onclick="score(${n})">+${n}</button>`).join('')}<button class="b d s" onclick="score(-1)">−1</button>
-<button class="b g s" onclick="stat('reb')">+REB</button><button class="b g s" onclick="stat('ast')">+AST</button><button class="b d s" onclick="pfoul(1)">+FOUL</button><button class="b g s" onclick="pfoul(-1)">−FOUL</button></div>
-<div class="row"><button class="b g s" onclick="sclk(24)">Shot clock 24</button><button class="b g s" onclick="sclk(14)">Shot clock 14</button><button class="b g s" onclick="foul('h')">+Team foul ${esc(h.name)}</button><button class="b g s" onclick="foul('a')">+Team foul ${esc(a.name)}</button><button class="b g s" onclick="tout('h')">Timeout ${esc(h.name)}</button><button class="b g s" onclick="tout('a')">Timeout ${esc(a.name)}</button></div><div class="mu">Points are credited to the selected player and their team. −1 removes a point.</div>
-<div class="row" style="margin-top:10px"><button class="b" onclick="finish()">✔ Finish &amp; save result</button><button class="b g" onclick="reset()">Reset scores</button></div></div>
-<div class="card"><h2>Box score — this game</h2><div class="mu" style="margin-bottom:8px">${pgl()}</div><div class="tbl"><table><tr><th>Player</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th><th>PF</th></tr>${pl.map(boxRow).join('')}</table></div></div>`;
-            $('#vt') && ($('#vt').value = g.vt); drawVid()
+            if (!$('#live-root')) {
+                lastKey = {};
+                $('#app').innerHTML = `<div id="live-root" style="display:flex;flex-direction:column"><div id="L-sch" style="order:0"></div><div id="L-board" style="order:1"></div><div id="L-ctl" style="order:2"></div><div id="L-vid" style="order:3"></div><div id="L-box" style="order:4"></div></div>`;
+                $('#L-vid').innerHTML = `<div class="card"><h2>Live video</h2><div class="vid" id="vid">No video</div><div class="row adm" style="margin-top:8px"><select id="vt"><option value="none">None</option><option value="url">YouTube / Facebook Live link</option><option value="file">Video file (this device only)</option><option value="cam">Camera (this device only)</option></select><input id="vu" placeholder="Paste YouTube or Facebook video link"><input type="file" id="vf" accept="video/*"><button class="b s" onclick="setVid()">Show</button></div></div>`;
+                $('#vt').value = S.game.vt; $('#vu').value = S.game.vu || ''
+            }
+            paintLive()
         }
+        function paintLive() {
+            const g = S.game;
+            const put = (id, key, fn) => { const k = JSON.stringify(key); if (lastKey[id] !== k) { lastKey[id] = k; $('#' + id).innerHTML = fn() } };
+            put('L-sch', [S.sched, g.sid, S.teams, admin, schDay], schedCard);
+            put('L-board', [g, S.teams], boardHTML);
+            put('L-ctl', [g, S.players, S.teams, selP, admin], () => admin ? ctlHTML() : '');
+            put('L-box', [g.gs, g.home, g.away, S.players, S.teams], boxHTML);
+            const vk = g.vt + '|' + g.vu; if (lastKey.vid !== vk) { lastKey.vid = vk; drawVid() }
+        }
+        function boardHTML() {
+            const g = S.game, h = T(g.home), a = T(g.away), c = cur();
+            return `<div class="card"><div class="board">
+<div><div style="color:${h.color};font-weight:700">${esc(h.name)}</div><div class="sc">${g.hs}</div><div style="color:#bbb;font-size:13px;margin-top:6px">${ex('h')}</div></div>
+<div><div class="mu" style="color:#aaa">${g.on ? '<span class="live"></span>LIVE' : 'PAUSED'}</div><div class="clock" id="clk">${fmt(c.time)}</div><div style="color:#ff6b6b;font-weight:800;font-size:22px">\u23f1 <span id="sc">${c.sc}</span></div><div style="font-weight:700">${qn(g.q)}</div></div>
+<div><div style="color:${a.color};font-weight:700">${esc(a.name)}</div><div class="sc">${g.as}</div><div style="color:#bbb;font-size:13px;margin-top:6px">${ex('a')}</div></div></div></div>`
+        }
+        function boxHTML() { const g = S.game; return `<div class="card"><h2>Box score \u2014 this game</h2><div class="mu" style="margin-bottom:8px">${pgl()}</div><div class="tbl"><table><tr><th>Player</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th><th>PF</th></tr>${S.players.filter(p => p.team === g.home || p.team === g.away).map(boxRow).join('')}</table></div></div>` }
+        function chip(p) { const s = (S.game.gs || {})[p.id] || {}, f = s.pf || 0; return `<button class="chip ${selP === p.id ? 'on' : ''} ${f >= FOUL_OUT ? 'out' : ''}" onclick="pick('${p.id}')"><b>#${p.num} ${esc(p.name)}</b><small>${s.pts || 0} pts \u00b7 ${f} PF</small></button>` }
+        function teamPanel(id, k) { const t = T(id), ps = S.players.filter(p => p.team === id); return `<div class="tp" style="border-top:4px solid ${t.color}"><div class="row" style="margin:0 0 8px"><b style="flex:2;color:${t.color}">${esc(t.name)}</b><button class="b g s" onclick="tout('${k}')">Timeout</button><button class="b g s" onclick="foul('${k}')">Team foul</button></div><div class="mu" style="margin-bottom:6px">${ex(k)}</div><div class="chips">${ps.map(chip).join('') || '<span class="mu">No players</span>'}</div></div>` }
+        function ctlHTML() {
+            const g = S.game, sp = P(selP), pl = S.players.filter(p => p.team === g.home || p.team === g.away);
+            if (sp && !pl.includes(sp)) selP = ''; const d = selP ? '' : ' disabled';
+            return `<div class="card ctl"><h2>Scorekeeper</h2><input type="hidden" id="sp" value="${selP}">
+<div class="sec"><div class="lbl">1 \u00b7 CLOCK &amp; QUARTER</div>
+<div class="row"><button class="b big ${g.on ? 'd' : ''}" onclick="toggle()">${g.on ? '\u23f8 PAUSE' : '\u25b6 START'}</button><button class="b g" onclick="adjT(-10)">\u221210s</button><button class="b g" onclick="adjT(-1)">\u22121s</button><button class="b g" onclick="adjT(1)">+1s</button><button class="b g" onclick="adjT(10)">+10s</button></div>
+<div class="row"><input id="tm" value="${fmt(cur().time)}" style="max-width:100px;flex:0 0 100px"><button class="b g s" onclick="setTime()">Set time</button><span class="mu" style="flex:0 0 auto">Shot clock:</span><button class="b g s" onclick="sclk(24)">24</button><button class="b g s" onclick="sclk(14)">14</button></div>
+<div class="pills">${[1, 2, 3, 4, 5].map(q => `<button class="pill ${q === Math.min(g.q, 5) ? 'on' : ''}" onclick="setQ(${q})">${q > 4 ? 'OT' : 'Q' + q}</button>`).join('')}<button class="pill" onclick="nextQ()">Next \u203a</button></div></div>
+<div class="sec"><div class="lbl">2 \u00b7 TAP A PLAYER, THEN AN ACTION</div><div class="teams2">${teamPanel(g.home, 'h')}${teamPanel(g.away, 'a')}</div></div>
+<div class="pad"><div class="mu" style="margin-bottom:6px">${sp ? `Selected: <b style="color:var(--gold)">#${sp.num} ${esc(sp.name)}</b>` : '\ud83d\udc46 Tap a player above, then press an action'}</div>
+<div class="row"><button class="b big"${d} onclick="score(1)">+1</button><button class="b big"${d} onclick="score(2)">+2</button><button class="b big"${d} onclick="score(3)">+3</button><button class="b g big"${d} onclick="score(-1)">\u22121</button></div>
+<div class="row" style="margin:0"><button class="b g"${d} onclick="stat('reb')">REB</button><button class="b g"${d} onclick="stat('ast')">AST</button><button class="b d"${d} onclick="pfoul(1)">FOUL</button><button class="b g"${d} onclick="pfoul(-1)">\u2212Foul</button></div></div>
+<div class="row" style="margin-top:12px"><button class="b" onclick="finish()">\u2714 Finish game &amp; save</button><button class="b g" onclick="reset()">\u21ba Reset game</button></div>
+<details style="margin-top:8px"><summary class="mu" style="cursor:pointer">\u2699 Change teams</summary><div class="row" style="margin-top:8px"><select id="gh" onchange="setTeams()">${opts(S.teams, g.home)}</select><span class="mu" style="flex:0 0 auto">vs</span><select id="ga" onchange="setTeams()">${opts(S.teams, g.away)}</select></div></details></div>`
+        }
+        function pick(id) { selP = selP === id ? '' : id; paintLive() }
+        function adjT(d) { anchor(); S.game.time = Math.max(0, S.game.time + d); upd() }
+        function setQ(q) { const g = S.game; pause(); g.q = q; g.time = q > 4 ? 300 : g.qlen; g.sc = 24; g.hf = g.af = 0; upd() }
         const cur = () => { const g = S.game; if (!g.on) return { time: g.time, sc: g.sc }; const e = Math.floor((now() - g.at) / 1000); return { time: Math.max(0, g.time - e), sc: Math.max(0, g.sc - e) } };
         function anchor() { const g = S.game; if (g.on) { const c = cur(); g.time = c.time; g.sc = c.sc; g.at = now() } }
         function pause() { const g = S.game; anchor(); g.on = false; g.at = 0 }
