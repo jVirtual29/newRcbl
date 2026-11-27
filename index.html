@@ -1028,6 +1028,20 @@
             padding: 6px 10px;
             border-bottom: 1px solid #ffe69c
         }
+
+        .minbox {
+            text-align: center;
+            font: 800 46px/1 'Barlow Condensed', sans-serif;
+            color: var(--tx)
+        }
+
+        .minbox small {
+            display: block;
+            font: 700 11px Inter, sans-serif;
+            letter-spacing: .15em;
+            color: var(--mu);
+            margin-top: 2px
+        }
     </style>
 </head>
 
@@ -1067,7 +1081,7 @@
         const K = 'hoops_v1', $ = s => document.querySelector(s);
         const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const uid = () => Math.random().toString(36).slice(2, 9);
-        const seed = () => ({ teams: [], players: [], highlights: [], history: [], sched: [], game: { home: '', away: '', hs: 0, as: 0, q: 1, time: 600, qlen: 600, on: false, at: 0, vt: 'none', vu: '', sc: 24, hf: 0, af: 0, hto: 5, ato: 5, gs: {}, sid: '' } });
+        const seed = () => ({ teams: [], players: [], highlights: [], history: [], sched: [], game: { home: '', away: '', hs: 0, as: 0, q: 1, mins: 10, on: false, vt: 'none', vu: '', hf: 0, af: 0, hto: 5, ato: 5, gs: {}, sid: '' } });
         let S = seed();
         function save() { if (!admin || !db) return; const { game, ...data } = S; db.ref('rcbl').update({ game: clean(game), data: clean(data) }).catch(e => alert('Save failed: ' + e.message)) }
         let tab = 'live', admin = false, run = null, fileUrl = '', stream = null;
@@ -1106,10 +1120,10 @@
             const vk = g.vt + '|' + g.vu; if (lastKey.vid !== vk) { lastKey.vid = vk; drawVid() }
         }
         function boardHTML() {
-            const g = S.game, h = T(g.home), a = T(g.away), c = cur();
+            const g = S.game, h = T(g.home), a = T(g.away);
             return `<div class="card"><div class="board">
 <div><div style="color:${h.color};font-weight:700">${esc(h.name)}</div><div class="sc">${g.hs}</div><div style="color:#bbb;font-size:13px;margin-top:6px">${ex('h')}</div></div>
-<div><div class="mu" style="color:#aaa">${g.on ? '<span class="live"></span>LIVE' : 'PAUSED'}</div><div class="clock" id="clk">${fmt(c.time)}</div><div style="color:#ff6b6b;font-weight:800;font-size:22px">\u23f1 <span id="sc">${c.sc}</span></div><div style="font-weight:700">${qn(g.q)}</div></div>
+<div><div class="mu" style="color:#aaa">${g.on ? '<span class="live"></span>LIVE' : 'NOT LIVE'}</div><div class="clock">${g.mins}<span style="font-size:.38em;letter-spacing:.08em;margin-left:6px">MIN LEFT</span></div><div style="font-weight:800;font-size:22px;letter-spacing:.12em">${qn(g.q)}</div></div>
 <div><div style="color:${a.color};font-weight:700">${esc(a.name)}</div><div class="sc">${g.as}</div><div style="color:#bbb;font-size:13px;margin-top:6px">${ex('a')}</div></div></div></div>`
         }
         function boxHTML() { const g = S.game; return `<div class="card"><h2>Box score \u2014 this game</h2><div class="mu" style="margin-bottom:8px">${pgl()}</div><div class="tbl"><table><tr><th>Player</th><th>Team</th><th>PTS</th><th>REB</th><th>AST</th><th>PF</th></tr>${S.players.filter(p => p.team === g.home || p.team === g.away).map(boxRow).join('')}</table></div></div>` }
@@ -1119,9 +1133,9 @@
             const g = S.game, sp = P(selP), pl = S.players.filter(p => p.team === g.home || p.team === g.away);
             if (sp && !pl.includes(sp)) selP = ''; const d = selP ? '' : ' disabled';
             return `<div class="card ctl"><h2>Scorekeeper</h2><input type="hidden" id="sp" value="${selP}">
-<div class="sec"><div class="lbl">1 \u00b7 CLOCK &amp; QUARTER</div>
-<div class="row"><button class="b big ${g.on ? 'd' : ''}" onclick="toggle()">${g.on ? '\u23f8 PAUSE' : '\u25b6 START'}</button><button class="b g" onclick="adjT(-10)">\u221210s</button><button class="b g" onclick="adjT(-1)">\u22121s</button><button class="b g" onclick="adjT(1)">+1s</button><button class="b g" onclick="adjT(10)">+10s</button></div>
-<div class="row"><input id="tm" value="${fmt(cur().time)}" style="max-width:100px;flex:0 0 100px"><button class="b g s" onclick="setTime()">Set time</button><span class="mu" style="flex:0 0 auto">Shot clock:</span><button class="b g s" onclick="sclk(24)">24</button><button class="b g s" onclick="sclk(14)">14</button></div>
+<div class="sec"><div class="lbl">1 \u00b7 QUARTER &amp; MINUTES LEFT</div>
+<div class="row"><button class="b g big" onclick="adjM(-1)">\u2212 1 min</button><div class="minbox">${g.mins}<small>MIN LEFT</small></div><button class="b g big" onclick="adjM(1)">+ 1 min</button></div>
+<div class="row"><input id="tm" type="number" min="0" max="60" step="1" value="${g.mins}" style="max-width:90px;flex:0 0 90px"><button class="b g s" onclick="setMins()">Set minutes</button><button class="b ${g.on ? 'd' : ''}" onclick="goLive()">${g.on ? '\u25a0 End LIVE' : '\u25cf Go LIVE'}</button></div>
 <div class="pills">${[1, 2, 3, 4, 5].map(q => `<button class="pill ${q === Math.min(g.q, 5) ? 'on' : ''}" onclick="setQ(${q})">${q > 4 ? 'OT' : 'Q' + q}</button>`).join('')}<button class="pill" onclick="nextQ()">Next \u203a</button></div></div>
 <div class="sec"><div class="lbl">2 \u00b7 TAP A PLAYER, THEN AN ACTION</div><div class="teams2">${teamPanel(g.home, 'h')}${teamPanel(g.away, 'a')}</div></div>
 <div class="pad"><div class="mu" style="margin-bottom:6px">${sp ? `Selected: <b style="color:var(--gold)">#${sp.num} ${esc(sp.name)}</b>` : '\ud83d\udc46 Tap a player above, then press an action'}</div>
@@ -1131,24 +1145,19 @@
 <details style="margin-top:8px"><summary class="mu" style="cursor:pointer">\u2699 Change teams</summary><div class="row" style="margin-top:8px"><select id="gh" onchange="setTeams()">${opts(S.teams, g.home)}</select><span class="mu" style="flex:0 0 auto">vs</span><select id="ga" onchange="setTeams()">${opts(S.teams, g.away)}</select></div></details></div>`
         }
         function pick(id) { selP = selP === id ? '' : id; paintLive() }
-        function adjT(d) { anchor(); S.game.time = Math.max(0, S.game.time + d); upd() }
-        function setQ(q) { const g = S.game; pause(); g.q = q; g.time = q > 4 ? 300 : g.qlen; g.sc = 24; g.hf = g.af = 0; upd() }
-        const cur = () => { const g = S.game; if (!g.on) return { time: g.time, sc: g.sc }; const e = Math.floor((now() - g.at) / 1000); return { time: Math.max(0, g.time - e), sc: Math.max(0, g.sc - e) } };
-        function anchor() { const g = S.game; if (g.on) { const c = cur(); g.time = c.time; g.sc = c.sc; g.at = now() } }
-        function pause() { const g = S.game; anchor(); g.on = false; g.at = 0 }
-        function tick() { const c = cur(), g = S.game; $('#clk') && ($('#clk').textContent = fmt(c.time)); $('#sc') && ($('#sc').textContent = c.sc); if (admin && g.on && (c.time <= 0 || c.sc <= 0)) { pause(); upd() } }
-        setInterval(tick, 250);
+        function setQ(q) { const g = S.game; g.q = q; g.mins = q > 4 ? 5 : 10; g.hf = g.af = 0; upd() }
+        function adjM(d) { const g = S.game; g.mins = Math.max(0, Math.min(60, (+g.mins || 0) + d)); upd() }
+        function setMins() { const v = Math.round(+$('#tm').value); if (isNaN(v) || v < 0) return; S.game.mins = Math.min(60, v); upd() }
+        function goLive() { S.game.on = !S.game.on; upd() }
         function upd() { const g = S.game; save(); if (tab === 'live') vLive() }
         function setTeams() { if ($('#gh').value === $('#ga').value) return alert('Pick two different teams'); S.game.home = $('#gh').value; S.game.away = $('#ga').value; S.game.sid = ''; reset() }
-        function toggle() { const g = S.game; if (g.on) pause(); else { if (g.time <= 0) return alert('Quarter time is 0. Press Next quarter or Set time.'); if (g.sc <= 0) g.sc = 24; g.on = true; g.at = now() } upd() }
-        function setTime() { const m = $('#tm').value.split(':'); const s = (+m[0] || 0) * 60 + (+m[1] || 0); anchor(); S.game.time = s; upd() }
-        function nextQ() { const g = S.game; pause(); g.q = Math.min(g.q + 1, 6); g.time = g.q > 4 ? 300 : g.qlen; g.hf = g.af = 0; g.sc = 24; upd() }
+        function nextQ() { const g = S.game; g.q = Math.min(g.q + 1, 6); g.mins = g.q > 4 ? 5 : 10; g.hf = g.af = 0; upd() }
         function score(n) {
             const g = S.game, id = $('#sp').value, p = P(id); if (!p) return; const side = p.team === g.home ? 'hs' : 'as';
-            const s = gst(id); if (n > 0 && (s.pf || 0) >= FOUL_OUT && !confirm(p.name + ' is fouled out. Add points anyway?')) return; if (n < 0 && (g[side] < 1 || s.pts < 1 || p.pts < 1)) return; g[side] += n; p.pts += n; s.pts += n; anchor(); if (n > 0) g.sc = 24; upd()
+            const s = gst(id); if (n > 0 && (s.pf || 0) >= FOUL_OUT && !confirm(p.name + ' is fouled out. Add points anyway?')) return; if (n < 0 && (g[side] < 1 || s.pts < 1 || p.pts < 1)) return; g[side] += n; p.pts += n; s.pts += n; upd()
         }
         function stat(k) { const p = P($('#sp').value); if (p) { p[k]++; gst(p.id)[k]++; upd() } }
-        function reset() { const g = S.game; g.hs = g.as = 0; g.hf = g.af = 0; g.hto = g.ato = 5; g.sc = 24; g.gs = {}; g.q = 1; g.time = g.qlen; g.on = false; g.at = 0; upd() }
+        function reset() { const g = S.game; g.hs = g.as = 0; g.hf = g.af = 0; g.hto = g.ato = 5; g.gs = {}; g.q = 1; g.mins = 10; g.on = false; upd() }
         function finish() { const g = S.game; if (!confirm('Save this game to Results?')) return; const sc = S.sched.find(x => x.id === g.sid); if (sc) { sc.status = 'final'; sc.hs = g.hs; sc.as = g.as } g.sid = ''; S.history.unshift({ id: uid(), date: new Date().toLocaleString(), home: g.home, away: g.away, hs: g.hs, as: g.as, pog: pog() }); reset(); tab = 'hist'; render() }
         function ytEmbed(u) { if (/facebook\.com|fb\.watch|fb\.com/i.test(u)) return 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u) + '&show_text=false&autoplay=true&allowfullscreen=true'; const m = u.match(/(?:v=|youtu\.be\/|embed\/|live\/)([\w-]{11})/); return m ? 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1' : u }
         async function setVid() {
@@ -1169,9 +1178,8 @@
         const gst = id => { const g = S.game; g.gs = g.gs || {}; return g.gs[id] = g.gs[id] || { pts: 0, reb: 0, ast: 0, pf: 0 } };
         function pog() { const g = S.game; let b = null, bs = 0; for (const id in g.gs) { const s = g.gs[id], v = s.pts + s.reb * 1.2 + s.ast * 1.5; if (v > bs && P(id)) { bs = v; b = id } } return b ? { name: P(b).name, team: P(b).team, ...g.gs[b] } : null }
         function pgl() { const b = pog(); return b ? `⭐ Player of the game (so far): <b>${esc(b.name)}</b> — ${b.pts} pts, ${b.reb} reb, ${b.ast} ast` : '⭐ Player of the game: no stats yet' }
-        function sclk(n) { anchor(); S.game.sc = n; upd() }
         function foul(s) { S.game[s + 'f']++; upd() }
-        function tout(s) { const g = S.game, k = s + 'to'; if (g[k] < 1) return alert('No timeouts left'); g[k]--; pause(); upd() }
+        function tout(s) { const g = S.game, k = s + 'to'; if (g[k] < 1) return alert('No timeouts left'); g[k]--; upd() }
         function vStand() {
             const r = S.teams.map(t => { let w = 0, l = 0, pf = 0, pa = 0; S.history.forEach(h => { let m, o; if (h.home === t.id) { m = h.hs; o = h.as } else if (h.away === t.id) { m = h.as; o = h.hs } else return; pf += m; pa += o; m > o ? w++ : l++ }); return { t, w, l, pf, pa, gp: w + l } }).sort((a, b) => (b.w / (b.gp || 1)) - (a.w / (a.gp || 1)) || (b.pf - b.pa) - (a.pf - a.pa));
             const top = [...S.players].sort((a, b) => b.pts - a.pts).slice(0, 5);
@@ -1253,7 +1261,7 @@ ${h.url ? `<div class="vid" style="margin-bottom:8px"><iframe src="${esc(ytEmbed
         let db = null, auth = null, off = 0, ready = false;
         const now = () => Date.now() + off;
         const clean = o => JSON.parse(JSON.stringify(o));
-        function norm() { const g = S.game || {};['teams', 'players', 'highlights', 'history', 'sched'].forEach(k => S[k] = S[k] || []); S.game = { sc: 24, hf: 0, af: 0, hto: 5, ato: 5, gs: {}, sid: '', at: 0, ...g } }
+        function norm() { const g = S.game || {};['teams', 'players', 'highlights', 'history', 'sched'].forEach(k => S[k] = S[k] || []); S.game = { mins: 10, hf: 0, af: 0, hto: 5, ato: 5, gs: {}, sid: '', ...g } }
         function doLogin() { $('#lerr').textContent = ''; auth.signInWithEmailAndPassword($('#em').value.trim(), $('#pw').value).then(() => $('#dlg').close()).catch(e => { $('#lerr').textContent = e.message }) }
         function exportData() { const b = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rcbl-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click() }
         function importData(i) { const f = i.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.teams) throw 0; if (!confirm('Replace ALL data with this backup?')) return; S = o; norm(); save(); render() } catch (e) { alert('Invalid backup file') } }) }
@@ -1268,7 +1276,7 @@ ${h.url ? `<div class="vid" style="margin-bottom:8px"><iframe src="${esc(ytEmbed
                 highlights: [{ id: 'h1', team: 't0', player: 'p00', title: 'Buzzer-beater from half court', note: 'Down by two with 2 seconds left, Jay Cruz sinks it to win the game.', url: '' }, { id: 'h2', team: 't1', player: 'p14', title: 'Back-to-back blocks', note: 'Rim protection that changed the third quarter.', url: '' }, { id: 'h3', team: 't2', player: 'p22', title: '28-point career night', note: 'Season high with five threes.', url: '' }],
                 history: [{ id: 'r1', date: 'Nov 20, 2026, 6:00 PM', home: 't2', away: 't3', hs: 78, as: 71, pog: { name: 'Gab Rivera', team: 't2', pts: 24, reb: 9, ast: 3 } }, { id: 'r2', date: 'Nov 22, 2026, 4:00 PM', home: 't0', away: 't3', hs: 66, as: 69, pog: { name: 'Leo Morales', team: 't3', pts: 22, reb: 5, ast: 6 } }, { id: 'r3', date: 'Nov 25, 2026, 5:00 PM', home: 't1', away: 't2', hs: 81, as: 74, pog: { name: 'Gab Bautista', team: 't1', pts: 27, reb: 7, ast: 2 } }],
                 sched: [{ id: 'g1', date: d, time: '14:00', venue: 'RCBL Arena', home: 't2', away: 't3', status: 'final', hs: 78, as: 71 }, { id: 'g2', date: d, time: '16:00', venue: 'RCBL Arena', home: 't0', away: 't1', status: 'upcoming' }, { id: 'g3', date: d, time: '18:00', venue: 'RCBL Arena', home: 't3', away: 't0', status: 'upcoming' }],
-                game: { home: 't0', away: 't1', hs: 54, as: 51, q: 3, time: 312, qlen: 600, on: false, at: 0, vt: 'none', vu: '', sc: 14, hf: 3, af: 2, hto: 3, ato: 4, sid: 'g2', gs: { p00: { pts: 18, reb: 4, ast: 5, pf: 2 }, p01: { pts: 12, reb: 2, ast: 3, pf: 4 }, p02: { pts: 8, reb: 6, ast: 1, pf: 1 }, p10: { pts: 20, reb: 6, ast: 2, pf: 1 }, p11: { pts: 9, reb: 3, ast: 4, pf: 3 } } }
+                game: { home: 't0', away: 't1', hs: 54, as: 51, q: 3, mins: 5, on: true, vt: 'none', vu: '', hf: 3, af: 2, hto: 3, ato: 4, sid: 'g2', gs: { p00: { pts: 18, reb: 4, ast: 5, pf: 2 }, p01: { pts: 12, reb: 2, ast: 3, pf: 4 }, p02: { pts: 8, reb: 6, ast: 1, pf: 1 }, p10: { pts: 20, reb: 6, ast: 2, pf: 1 }, p11: { pts: 9, reb: 3, ast: 4, pf: 3 } } }
             }
         }
         if (!FBok) { S = demoData(); norm(); ready = true; $('#demobar').style.display = 'block' }
