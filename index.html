@@ -4,8 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>RCBL — Basketball League</title>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap"
+    <title>RCBL Season 8 — Riders Collaboration Basketball League</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <style>
         :root {
@@ -687,13 +688,335 @@
         .pad .row {
             margin-bottom: 6px
         }
+
+        :root,
+        :root:not([data-theme="light"]) {
+            --bg: #eef1f6;
+            --card: #fff;
+            --tx: #0b1220;
+            --mu: #5d6778;
+            --br: #dfe4ec;
+            --ac: #1d428a;
+            --gold: #c8102e;
+            --bad: #c8102e;
+            color-scheme: light
+        }
+
+        body {
+            font-family: Inter, system-ui, sans-serif;
+            background: var(--bg)
+        }
+
+        h1,
+        h2,
+        .sc,
+        .clock,
+        nav button,
+        button.b,
+        th,
+        .pill,
+        .lbl,
+        .tick,
+        .logo b {
+            font-family: 'Barlow Condensed', 'Bebas Neue', Impact, sans-serif
+        }
+
+        h2 {
+            font: italic 800 22px 'Barlow Condensed', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            color: var(--tx)
+        }
+
+        h2::before {
+            background: var(--gold);
+            transform: none;
+            width: 5px;
+            height: 20px;
+            border-radius: 2px
+        }
+
+        header {
+            background: #0a0a0a;
+            border-bottom: 4px solid var(--gold);
+            box-shadow: none;
+            backdrop-filter: none
+        }
+
+        .logo b {
+            background: none;
+            -webkit-text-fill-color: #fff;
+            color: #fff;
+            font-weight: 800;
+            font-size: 30px
+        }
+
+        .logo small {
+            color: #9aa4b5
+        }
+
+        #who {
+            color: #9aa4b5
+        }
+
+        .logo img.lg {
+            border: 2px solid #fff;
+            box-shadow: none
+        }
+
+        .logo b {
+            font-size: 23px;
+            text-transform: uppercase;
+            letter-spacing: .05em
+        }
+
+        .logo small {
+            font-size: 10px;
+            letter-spacing: .3em
+        }
+
+        nav button {
+            color: #c9d1de;
+            font: 700 17px 'Barlow Condensed', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            border-radius: 0;
+            border-bottom: 3px solid transparent
+        }
+
+        nav button:hover {
+            color: #fff
+        }
+
+        nav button.on {
+            background: none;
+            box-shadow: none;
+            color: #fff;
+            border-bottom-color: var(--gold)
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #0b1f4d 0%, #1d428a 62%, #8c1230 150%);
+            color: #fff;
+            text-align: left;
+            padding: 26px 16px 0;
+            border: 0
+        }
+
+        .hero::before,
+        .hero::after {
+            display: none
+        }
+
+        .hwrap {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+            padding-bottom: 24px
+        }
+
+        .herologo {
+            margin: 0;
+            width: 118px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px #fff, 0 10px 30px rgba(0, 0, 0, .45)
+        }
+
+        .eyebrow {
+            font: 700 12px Inter, sans-serif;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            color: #ffc9d2
+        }
+
+        .htitle {
+            font: italic 800 clamp(64px, 14vw, 120px)/.9 'Barlow Condensed', sans-serif;
+            text-transform: uppercase;
+            margin-top: 4px
+        }
+
+        .seas {
+            display: inline-block;
+            margin-top: 12px;
+            background: var(--gold);
+            color: #fff;
+            font: italic 800 22px 'Barlow Condensed', sans-serif;
+            letter-spacing: .14em;
+            padding: 2px 14px;
+            border-radius: 4px;
+            text-transform: uppercase
+        }
+
+        .hsub {
+            color: #cdd8f0;
+            margin-top: 8px;
+            font-size: 14px
+        }
+
+        .tick {
+            margin: 0;
+            background: var(--gold);
+            color: #fff;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: .14em;
+            text-transform: uppercase
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid var(--br);
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, .08)
+        }
+
+        .card::after {
+            display: none
+        }
+
+        #L-board .card {
+            padding: 0;
+            border: 0;
+            background: none;
+            box-shadow: none
+        }
+
+        .board {
+            background: linear-gradient(180deg, #0b1220, #13213f);
+            border: 0;
+            box-shadow: none;
+            border-radius: 10px
+        }
+
+        .board .sc {
+            text-shadow: none;
+            font-weight: 800
+        }
+
+        .clock {
+            text-shadow: none;
+            color: #ffcf33
+        }
+
+        input,
+        select,
+        textarea {
+            background: #fff;
+            border: 1px solid #c9d1de;
+            color: var(--tx)
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--ac);
+            box-shadow: 0 0 0 3px rgba(29, 66, 138, .18)
+        }
+
+        button.b {
+            background: var(--ac);
+            box-shadow: none;
+            border-radius: 6px;
+            font: 700 17px 'Barlow Condensed', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: .05em
+        }
+
+        button.b:hover {
+            background: #163371;
+            transform: none;
+            filter: none
+        }
+
+        button.g {
+            background: #e6eaf1;
+            color: var(--tx)
+        }
+
+        button.g:hover {
+            background: #d8dee9
+        }
+
+        button.d {
+            background: var(--bad)
+        }
+
+        button.d:hover {
+            background: #a50d26
+        }
+
+        th {
+            color: var(--mu);
+            font: 700 13px 'Barlow Condensed', sans-serif;
+            letter-spacing: .1em
+        }
+
+        tr:hover td {
+            background: #f5f7fb
+        }
+
+        .vid {
+            border: 0;
+            box-shadow: none
+        }
+
+        .pill {
+            background: #fff;
+            color: var(--tx);
+            border: 1px solid #c9d1de
+        }
+
+        .pill.on {
+            background: var(--ac);
+            border-color: var(--ac);
+            color: #fff
+        }
+
+        .tp {
+            background: #f5f7fb
+        }
+
+        .chip {
+            background: #fff;
+            color: var(--tx);
+            border: 1px solid #cfd6e2
+        }
+
+        .chip.on {
+            background: #e8eefb;
+            border-color: var(--ac);
+            box-shadow: 0 0 0 2px var(--ac) inset
+        }
+
+        .chip.out {
+            border-color: var(--bad)
+        }
+
+        .pad {
+            background: #fff;
+            border: 2px solid var(--ac);
+            box-shadow: 0 -6px 20px rgba(15, 23, 42, .18)
+        }
+
+        #demobar {
+            display: none;
+            background: #fff3cd;
+            color: #664d03;
+            text-align: center;
+            font-size: 13px;
+            padding: 6px 10px;
+            border-bottom: 1px solid #ffe69c
+        }
     </style>
 </head>
 
 <body>
     <header>
         <h1 class="logo"><img data-logo="sm" alt="RCBL" class="lg">
-            <div><b>RCBL</b><small>BASKETBALL LEAGUE</small></div>
+            <div><b>Riders Collaboration</b><small>Basketball League</small></div>
         </h1>
         <nav id="nav"></nav>
         <div><span id="who" class="mu"></span> <button class="b s" id="login"></button></div>
@@ -705,11 +1028,20 @@
                 onclick="$('#dlg').close()">Cancel</button></div>
         <div id="lerr" class="mu"></div>
     </dialog>
-    <section class="hero"><img data-logo="lg" alt="RCBL Basketball League" class="herologo">
-        <div class="sub">Basketball League · Since 2022 · Game Center</div>
+    <section class="hero">
+        <div class="hwrap"><img data-logo="lg" alt="RCBL Basketball League" class="herologo">
+            <div>
+                <div class="eyebrow">Official Game Center · Since 2022</div>
+                <div class="htitle">RCBL</div>
+                <div class="seas">Season 8</div>
+                <div class="hsub">Live scores · Standings · Team highlights · Player stats</div>
+            </div>
+        </div>
         <div class="tick"><span>RCBL ★ LIVE SCORES ★ STANDINGS ★ TEAM HIGHLIGHTS ★ PLAYER STATS ★ GAME DAY STARTS HERE ★
                 RCBL ★ LIVE SCORES ★ STANDINGS ★ TEAM HIGHLIGHTS ★ PLAYER STATS ★</span></div>
     </section>
+    <div id="demobar">Preview mode — sample data only. Tap “Admin login” to try the scorekeeper controls. Nothing is
+        saved.</div>
     <main id="app"></main>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -732,7 +1064,7 @@
             document.body.classList.toggle('isadmin', admin); $('#who').textContent = admin ? 'Admin' : 'Viewer'; $('#login').textContent = admin ? 'Log out' : 'Admin login'
         }
         function go(k) { tab = k; render() }
-        $('#login').onclick = () => { if (admin || (auth && auth.currentUser)) auth.signOut(); else if (FBok) $('#dlg').showModal(); else alert('Firebase is not configured yet.') };
+        $('#login').onclick = () => { if (!FBok) { admin = !admin; render(); return } if (admin || (auth && auth.currentUser)) auth.signOut(); else if (FBok) $('#dlg').showModal(); else alert('Firebase is not configured yet.') };
         function render() { nav(); if (!ready) { $('#app').innerHTML = '<div class="card mu">' + (FBok ? 'Connecting to live data…' : 'Firebase is not configured yet. Open index.html and paste your Firebase config.') + '</div>'; return } ({ live: vLive, teams: vTeams, players: vPlayers, hl: vHl, st: vStand, hist: vHist })[tab](); }
         const opts = (list, sel, f = x => x.name) => list.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(f(x))}</option>`).join('');
 
@@ -908,6 +1240,21 @@ ${h.url ? `<div class="vid" style="margin-bottom:8px"><iframe src="${esc(ytEmbed
         function doLogin() { $('#lerr').textContent = ''; auth.signInWithEmailAndPassword($('#em').value.trim(), $('#pw').value).then(() => $('#dlg').close()).catch(e => { $('#lerr').textContent = e.message }) }
         function exportData() { const b = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rcbl-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click() }
         function importData(i) { const f = i.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.teams) throw 0; if (!confirm('Replace ALL data with this backup?')) return; S = o; norm(); save(); render() } catch (e) { alert('Invalid backup file') } }) }
+        function demoData() {
+            const cols = [['Manila Hawks', '#c8102e', 'R. Santos'], ['Cebu Titans', '#1d428a', 'M. Reyes'], ['Davao Eagles', '#0b7a3b', 'L. Garcia'], ['Laguna Wolves', '#6b21a8', 'J. Tan']];
+            const teams = cols.map((c, i) => ({ id: 't' + i, name: c[0], color: c[1], coach: c[2] }));
+            const fn = ['Jay', 'Marco', 'Ben', 'Leo', 'Gab'], ln = [['Cruz', 'Lim', 'Diaz', 'Tan', 'Uy'], ['Reyes', 'Santos', 'Ramos', 'Garcia', 'Bautista'], ['Mendoza', 'Aquino', 'Flores', 'Torres', 'Rivera'], ['Castro', 'Navarro', 'Pascual', 'Morales', 'Lopez']], pos = ['PG', 'SG', 'SF', 'PF', 'C'];
+            const players = teams.flatMap((t, ti) => fn.map((f, i) => ({ id: 'p' + ti + i, name: f + ' ' + ln[ti][i], num: [7, 11, 23, 8, 30][i] + ti, pos: pos[i], team: t.id, pts: (i * 9 + ti * 7) % 31 + 8, reb: (i * 5 + ti) % 11 + 1, ast: (i * 3 + ti * 2) % 9 + 1, pf: (i + ti) % 4 + 1 })));
+            const d = new Date().toISOString().slice(0, 10);
+            return {
+                teams, players,
+                highlights: [{ id: 'h1', team: 't0', player: 'p00', title: 'Buzzer-beater from half court', note: 'Down by two with 2 seconds left, Jay Cruz sinks it to win the game.', url: '' }, { id: 'h2', team: 't1', player: 'p14', title: 'Back-to-back blocks', note: 'Rim protection that changed the third quarter.', url: '' }, { id: 'h3', team: 't2', player: 'p22', title: '28-point career night', note: 'Season high with five threes.', url: '' }],
+                history: [{ id: 'r1', date: 'Nov 20, 2026, 6:00 PM', home: 't2', away: 't3', hs: 78, as: 71, pog: { name: 'Gab Rivera', team: 't2', pts: 24, reb: 9, ast: 3 } }, { id: 'r2', date: 'Nov 22, 2026, 4:00 PM', home: 't0', away: 't3', hs: 66, as: 69, pog: { name: 'Leo Morales', team: 't3', pts: 22, reb: 5, ast: 6 } }, { id: 'r3', date: 'Nov 25, 2026, 5:00 PM', home: 't1', away: 't2', hs: 81, as: 74, pog: { name: 'Gab Bautista', team: 't1', pts: 27, reb: 7, ast: 2 } }],
+                sched: [{ id: 'g1', date: d, time: '14:00', venue: 'RCBL Arena', home: 't2', away: 't3', status: 'final', hs: 78, as: 71 }, { id: 'g2', date: d, time: '16:00', venue: 'RCBL Arena', home: 't0', away: 't1', status: 'upcoming' }, { id: 'g3', date: d, time: '18:00', venue: 'RCBL Arena', home: 't3', away: 't0', status: 'upcoming' }],
+                game: { home: 't0', away: 't1', hs: 54, as: 51, q: 3, time: 312, qlen: 600, on: false, at: 0, vt: 'none', vu: '', sc: 14, hf: 3, af: 2, hto: 3, ato: 4, sid: 'g2', gs: { p00: { pts: 18, reb: 4, ast: 5, pf: 2 }, p01: { pts: 12, reb: 2, ast: 3, pf: 4 }, p02: { pts: 8, reb: 6, ast: 1, pf: 1 }, p10: { pts: 20, reb: 6, ast: 2, pf: 1 }, p11: { pts: 9, reb: 3, ast: 4, pf: 3 } } }
+            }
+        }
+        if (!FBok) { S = demoData(); norm(); ready = true; $('#demobar').style.display = 'block' }
         if (FBok) {
             firebase.initializeApp(FB); db = firebase.database(); auth = firebase.auth();
             db.ref('.info/serverTimeOffset').on('value', x => { off = x.val() || 0 });
